@@ -1,0 +1,21 @@
+{% if subs %}
+<div class="space-y-2">
+    {% for s in subs %}
+    {% set vc = {'AC':'emerald','WA':'red','TLE':'amber','MLE':'amber','RE':'red','CE':'red'}.get(s.verdict,'slate') %}
+    <details class="border rounded-lg overflow-hidden">
+        <summary class="flex items-center justify-between px-3 py-2 bg-{{ vc }}-50 cursor-pointer hover:bg-{{ vc }}-100 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-{{ vc }}-700">{{ s.verdict }}</span>
+                {% if s.runtime_ms is not none %}
+                <span class="text-xs text-slate-400">{{ s.runtime_ms }}ms</span>
+                {% endif %}
+            </div>
+            <span class="text-xs text-slate-400">{{ s.created_at.strftime("%m/%d %H:%M") }}</span>
+        </summary>
+        <pre class="bg-slate-800 text-slate-100 text-xs p-3 overflow-auto font-mono max-h-64">{{ s.code }}</pre>
+    </details>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-sm text-slate-400 text-center py-4">아직 제출 기록이 없어요</div>
+{% endif %}

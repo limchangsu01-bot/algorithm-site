@@ -1,0 +1,36 @@
+{% set v = verdicts.get(p.id) if verdicts is defined else none %}
+{% set t = tier(p.difficulty_rating) %}
+<a href="/problems/{{ p.id }}" class="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-slate-50 transition-colors">
+    <!-- Status -->
+    <div class="col-span-1 text-center">
+        {% if v == 'AC' %}
+            <span class="inline-block w-5 h-5 rounded-full bg-emerald-500 text-white text-xs leading-5 text-center font-bold">✓</span>
+        {% elif v %}
+            <span class="inline-block w-5 h-5 rounded-full bg-red-400 text-white text-xs leading-5 text-center font-bold">✗</span>
+        {% else %}
+            <span class="inline-block w-5 h-5 rounded-full border-2 border-slate-200"></span>
+        {% endif %}
+    </div>
+    <!-- Number -->
+    <div class="col-span-1 text-center text-xs text-slate-400 tabular-nums">{{ p.id }}</div>
+    <!-- Title -->
+    <div class="col-span-6 min-w-0">
+        <div class="font-medium truncate text-slate-800">{{ p.title }}</div>
+    </div>
+    <!-- Tags -->
+    <div class="col-span-2 flex flex-wrap gap-1 overflow-hidden">
+        {% for tag in p.tags[:2] %}
+            <span class="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 truncate max-w-[80px]">{{ tag }}</span>
+        {% endfor %}
+        {% if p.tags | length > 2 %}
+            <span class="text-xs text-slate-400">+{{ p.tags | length - 2 }}</span>
+        {% endif %}
+    </div>
+    <!-- Difficulty -->
+    <div class="col-span-2 text-right">
+        <span class="text-xs font-bold px-2 py-0.5 rounded" style="background:{{ t.bg }}; color:{{ t.text }}">
+            {{ t.short }}
+        </span>
+        <span class="text-xs text-slate-400 ml-1">{{ p.difficulty_rating }}</span>
+    </div>
+</a>

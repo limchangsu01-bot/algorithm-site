@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Algorithm Site{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <style>
+        body { font-family: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+        .md-rendered h2 { font-size: 1.15em; font-weight: 700; margin-top: 1em; margin-bottom: 0.3em; }
+        .md-rendered h3 { font-size: 1.05em; font-weight: 600; margin-top: 0.8em; margin-bottom: 0.2em; }
+        .md-rendered p { margin-bottom: 0.5em; }
+        .md-rendered ul { margin-left: 1.2em; margin-bottom: 0.5em; list-style: disc; }
+        .md-rendered ol { margin-left: 1.2em; margin-bottom: 0.5em; list-style: decimal; }
+        .md-rendered li { margin-bottom: 0.2em; }
+        .md-rendered code { background: #f1f5f9; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
+        .md-rendered pre { background: #1e293b; color: #6ee7b7; padding: 0.7em; border-radius: 6px; overflow-x: auto; margin: 0.5em 0; }
+        .md-rendered pre code { background: none; padding: 0; color: inherit; }
+        .md-rendered strong { font-weight: 700; }
+
+        /* HTMX loading bar */
+        #global-loader { position: fixed; top: 0; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); z-index: 9999; transition: width 0.3s ease; }
+        #global-loader.active { animation: loader-grow 30s ease-out forwards; }
+        #global-loader.done { width: 100% !important; opacity: 0; transition: width 0.2s, opacity 0.4s 0.2s; }
+        @keyframes loader-grow { 0% { width: 0; } 20% { width: 40%; } 50% { width: 65%; } 80% { width: 85%; } 100% { width: 95%; } }
+
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-block; }
+
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #cbd5e1; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 4px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="global-loader"></div>
+    <header class="border-b bg-white">
+        <nav class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-6">
+            <a href="/" class="font-semibold text-lg">⚔️ Algo Lab</a>
+            <a href="/problems" class="text-sm text-slate-600 hover:text-slate-900">문제</a>
+            <a href="/reviews" class="text-sm text-slate-600 hover:text-slate-900">복습</a>
+            <a href="/contests" class="text-sm text-slate-600 hover:text-slate-900">대회</a>
+            <a href="/logout" class="ml-auto text-sm text-slate-400 hover:text-red-500">로그아웃</a>
+        </nav>
+    </header>
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+<script>
+var bar = document.getElementById('global-loader');
+document.addEventListener('htmx:beforeRequest', function() { bar.className = 'active'; });
+document.addEventListener('htmx:afterRequest', function() { bar.className = 'done'; setTimeout(function(){ bar.className = ''; }, 600); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% set color = {
+    'AC':  'bg-emerald-100 text-emerald-800 border-emerald-300',
+    'WA':  'bg-red-100 text-red-800 border-red-300',
+    'TLE': 'bg-amber-100 text-amber-800 border-amber-300',
+    'MLE': 'bg-amber-100 text-amber-800 border-amber-300',
+    'RE':  'bg-red-100 text-red-800 border-red-300',
+    'CE':  'bg-red-100 text-red-800 border-red-300',
+    'PENDING': 'bg-slate-100 text-slate-700 border-slate-300',
+}.get(sub.verdict, 'bg-slate-100 text-slate-700 border-slate-300') %}
+
+<div
+    id="verdict-box"
+    class="border rounded p-3 text-sm flex items-center justify-between {{ color }}"
+    {% if sub.verdict == 'PENDING' %}
+        hx-get="/submissions/{{ sub.id }}/status"
+        hx-trigger="every 1s"
+        hx-target="#verdict-box"
+        hx-swap="outerHTML"
+    {% endif %}
+>
+    <div>
+        <span class="font-mono font-bold">{{ sub.verdict }}</span>
+        {% if sub.runtime_ms is not none %}
+            <span class="ml-2 text-xs opacity-70">{{ sub.runtime_ms }}ms</span>
+        {% endif %}
+        {% if sub.verdict == 'PENDING' %}
+            <span class="ml-2 text-xs opacity-70">채점 중...</span>
+        {% endif %}
+    </div>
+    <div class="flex items-center gap-2">
+        {% if sub.verdict != 'PENDING' %}
+            <button
+                class="px-2 py-1 text-xs border rounded hover:bg-blue-50 text-blue-600 border-blue-300"
+                hx-get="/submissions/{{ sub.id }}/review"
+                hx-target="#review-area"
+                hx-swap="innerHTML"
+                hx-indicator="#review-spinner"
+            >📝 AI 리뷰</button>
+        {% endif %}
+        <span class="text-xs opacity-60">#{{ sub.id }}</span>
+    </div>
+</div>
+{% if sub.verdict != 'PENDING' %}
+<div id="review-spinner" class="htmx-indicator text-xs text-slate-500 mt-2">리뷰 생성 중...</div>
+<div id="review-area" class="mt-2"></div>
+{% endif %}

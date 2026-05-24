@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}문제 목록{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex items-center justify-between mb-5">
+    <div>
+        <h1 class="text-2xl font-bold">문제 목록</h1>
+        <p class="text-sm text-slate-500 mt-1">AI가 생성한 PS 문제를 풀어보세요</p>
+    </div>
+    <div class="flex gap-2">
+        <a href="/problems/recommend"
+           class="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700">
+            🎯 추천
+        </a>
+        <button
+            class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-700 text-sm font-medium"
+            hx-post="/problems/generate"
+            hx-target="#problem-rows"
+            hx-swap="afterbegin"
+            hx-indicator="#gen-spinner"
+            hx-disabled-elt="this"
+        >
+            + 새 문제
+        </button>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="flex flex-wrap items-center gap-2 mb-4">
+    <a href="/problems"
+       class="px-3 py-1 text-xs rounded-full border {% if not cur_category and not cur_status %}bg-slate-900 text-white border-slate-900{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        전체
+    </a>
+    {% if categories is defined %}
+    {% for cat in categories %}
+    <a href="/problems?category={{ cat }}{% if cur_status %}&status={{ cur_status }}{% endif %}"
+       class="px-3 py-1 text-xs rounded-full border {% if cur_category == cat %}bg-slate-900 text-white border-slate-900{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        {{ cat }}
+    </a>
+    {% endfor %}
+    {% endif %}
+    <span class="text-slate-300 mx-1">|</span>
+    <a href="/problems?status=unsolved{% if cur_category %}&category={{ cur_category }}{% endif %}"
+       class="px-3 py-1 text-xs rounded-full border {% if cur_status == 'unsolved' %}bg-slate-900 text-white border-slate-900{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        미풀이
+    </a>
+    <a href="/problems?status=ac{% if cur_category %}&category={{ cur_category }}{% endif %}"
+       class="px-3 py-1 text-xs rounded-full border {% if cur_status == 'ac' %}bg-emerald-600 text-white border-emerald-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        AC
+    </a>
+    <a href="/problems?status=wa{% if cur_category %}&category={{ cur_category }}{% endif %}"
+       class="px-3 py-1 text-xs rounded-full border {% if cur_status == 'wa' %}bg-red-500 text-white border-red-500{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        오답
+    </a>
+</div>
+
+<!-- Stats cards -->
+<div class="grid grid-cols-3 gap-3 mb-5">
+    <div class="bg-white border rounded-lg px-4 py-3 text-center">
+        <div class="text-2xl font-bold tabular-nums">{{ total }}</div>
+        <div class="text-xs text-slate-500">전체</div>
+    </div>
+    <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3 text-center">
+        <div class="text-2xl font-bold tabular-nums text-emerald-700">{{ solved }}</div>
+        <div class="text-xs text-emerald-600">AC</div>
+    </div>
+    <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-center">
+        <div class="text-2xl font-bold tabular-nums text-red-700">{{ failed }}</div>
+        <div class="text-xs text-red-600">오답</div>
+    </div>
+</div>
+
+<div id="gen-spinner" class="htmx-indicator text-sm text-slate-500 mb-3">
+    <span class="spinner"></span> AI가 문제를 만들고 있어요... (10~40초)
+</div>
+
+<!-- Problem table -->
+{% if problems %}
+<div class="bg-white border rounded-lg overflow-hidden">
+    <div class="grid grid-cols-12 gap-2 px-4 py-2 bg-slate-50 border-b text-xs font-medium text-slate-500 uppercase tracking-wider">
+        <div class="col-span-1 text-center">상태</div>
+        <div class="col-span-1 text-center">#</div>
+        <div class="col-span-6">제목</div>
+        <div class="col-span-2">태그</div>
+        <div class="col-span-2 text-right">난이도</div>
+    </div>
+    <div id="problem-rows" class="divide-y">
+        {% for p in problems %}
+            {% include "partials/problem_row.html" %}
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div id="problem-rows" class="divide-y"></div>
+<div class="bg-white border rounded-lg p-12 text-center">
+    <div class="text-4xl mb-3">📝</div>
+    <div class="text-slate-600 font-medium">아직 문제가 없어요</div>
+    <div class="text-sm text-slate-400 mt-1">위 "새 문제" 버튼으로 첫 문제를 만들어 보세요</div>
+</div>
+{% endif %}
+{% endblock %}

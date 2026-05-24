@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}#{{ p.id }} {{ p.title }}{% endblock %}
+
+{% block content %}
+{% set t = tier(p.difficulty_rating) %}
+
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-sm text-slate-400 mb-4">
+    <a href="/problems" class="hover:text-slate-700">문제</a>
+    <span>/</span>
+    <span class="text-slate-600">#{{ p.id }}</span>
+</nav>
+
+<!-- Two-column layout: Problem (left) + Editor (right) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <!-- LEFT: Problem statement -->
+    <div class="space-y-4">
+        <!-- Header card -->
+        <div class="bg-white border rounded-xl p-5">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <h1 class="text-xl font-bold text-slate-800 leading-tight">{{ p.title }}</h1>
+                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg" style="background:{{ t.bg }}; color:{{ t.text }}">
+                    {{ t.emoji }} {{ t.name }}
+                </span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-400">
+                <span>{{ p.difficulty_rating }}점</span>
+                <span>⏱ {{ p.time_limit_ms }}ms</span>
+                <span>💾 {{ p.memory_limit_mb }}MB</span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-1">
+                {% for tag in p.tags %}
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Statement -->
+        <div class="bg-white border rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">문제</h2>
+            <div class="text-sm leading-relaxed md-rendered">{{ p.statement_md | md }}</div>
+        </div>
+
+        <!-- Input / Output side by side -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white border rounded-xl p-4">
+                <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">입력</h2>
+                <div class="text-sm md-rendered">{{ p.input_format | md }}</div>
+            </div>
+            <div class="bg-white border rounded-xl p-4">
+                <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">출력</h2>
+                <div class="text-sm md-rendered">{{ p.output_format | md }}</div>
+            </div>
+        </div>
+
+        <!-- Examples -->
+        <div class="bg-white border rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">예제</h2>
+            <div class="space-y-3">
+                {% for tc in p.testcases %}
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">입력 {{ loop.index }}</div>
+                        <pre class="bg-slate-800 text-slate-100 text-xs p-2.5 rounded-lg overflow-auto font-mono leading-relaxed">{{ tc.input }}</pre>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">출력 {{ loop.index }}</div>
+                        <pre class="bg-slate-800 text-slate-100 text-xs p-2.5 rounded-lg overflow-auto font-mono leading-relaxed">{{ tc.output }}</pre>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Hints -->
+        {% if not review_mode %}
+        <div class="bg-white border rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">힌트</h2>
+            <div class="flex gap-2 items-center mb-3">
+                <button
+                    class="px-3 py-1.5 text-xs border rounded-lg hover:bg-amber-50 text-amber-700 border-amber-200 font-medium"
+                    hx-get="/problems/{{ p.id }}/hint/1"
+                    hx-target="#hint-area"
+                    hx-swap="beforeend"
+                    hx-indicator="#hint-loading"
+                    hx-disabled-elt="this"
+                >💡 관찰</button>
+                <button
+                    class="px-3 py-1.5 text-xs border rounded-lg hover:bg-amber-50 text-amber-700 border-amber-200 font-medium"
+                    hx-get="/problems/{{ p.id }}/hint/2"
+                    hx-target="#hint-area"
+                    hx-swap="beforeend"
+                    hx-indicator="#hint-loading"
+                    hx-disabled-elt="this"
+                >🧭 접근</button>
+                <button
+                    class="px-3 py-1.5 text-xs border rounded-lg hover:bg-amber-50 text-amber-700 border-amber-200 font-medium"
+                    hx-get="/problems/{{ p.id }}/hint/3"
+                    hx-target="#hint-area"
+                    hx-swap="beforeend"
+                    hx-indicator="#hint-loading"
+                    hx-disabled-elt="this"
+                >🔑 핵심</button>
+                <span id="hint-loading" class="htmx-indicator text-xs text-slate-500"><span class="spinner"></span> 생성 중...</span>
+            </div>
+            <div id="hint-area" class="space-y-2"></div>
+        </div>
+        {% endif %}
+
+        <!-- Solution spoiler / Review mode lock -->
+        {% if not review_mode %}
+        <details class="bg-white border rounded-xl p-5 group" id="solution-spoiler">
+            <summary class="cursor-pointer text-sm text-slate-400 hover:text-slate-600 select-none">
+                🔒 모범 답안 보기
+            </summary>
+            <div class="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700" id="solution-warning">
+                <p class="font-bold">⚠️ 답안을 보면 다음 문제 난이도가 올라가지 않습니다</p>
+                <p class="mt-1 text-xs text-red-500">직접 풀어야 실력이 늘어요</p>
+                <button
+                    class="mt-2 px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+                    onclick="document.getElementById('solution-warning').style.display='none'; document.getElementById('solution-code').style.display='block'; fetch('/problems/{{ p.id }}/penalty', {method:'POST'});"
+                >패널티 적용하고 보기</button>
+            </div>
+            <pre id="solution-code" class="bg-slate-800 text-slate-100 text-xs p-3 rounded-lg overflow-auto font-mono" style="display:none">{{ p.model_solution }}</pre>
+        </details>
+        {% else %}
+        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center">
+            <div class="text-2xl mb-2">🔒</div>
+            <div class="text-sm text-slate-500 font-medium">복습 모드</div>
+            <div class="text-xs text-slate-400 mt-1">힌트와 모범 답안이 비활성화됩니다</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: Editor + Submit -->
+    <div class="space-y-4">
+        <div class="bg-white border rounded-xl p-5 sticky top-4">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">풀이 작성</h2>
+            <form
+                id="submit-form"
+                hx-post="/submissions"
+                hx-target="#verdict-area"
+                hx-swap="innerHTML"
+                hx-indicator="#submit-loading"
+            >
+                <input type="hidden" name="problem_id" value="{{ p.id }}">
+                <input type="hidden" name="code" id="code-input">
+                <div id="editor" class="border rounded-lg overflow-hidden" style="height: 450px;"></div>
+                <div class="flex items-center justify-between mt-3">
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="submit"
+                            class="px-5 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-700 text-sm font-medium"
+                            onclick="document.getElementById('code-input').value = window.__editor.getValue();"
+                        >
+                            🚀 제출
+                        </button>
+                        <span id="submit-loading" class="htmx-indicator text-xs text-slate-500"><span class="spinner"></span> 채점 중...</span>
+                    </div>
+                    <span class="text-xs text-slate-400">C++17</span>
+                </div>
+            </form>
+
+            <div id="verdict-area" class="mt-4"></div>
+
+            <!-- Custom test -->
+            <details class="mt-4 border-t pt-3">
+                <summary class="cursor-pointer text-sm text-slate-500 hover:text-slate-700 select-none">🧪 커스텀 테스트</summary>
+                <div class="mt-2">
+                    <textarea
+                        id="custom-input"
+                        class="w-full border rounded-lg p-2 text-xs font-mono h-20 resize-y focus:outline-none focus:ring-1 focus:ring-slate-400"
+                        placeholder="테스트 입력을 여기에 붙여넣기"
+                    ></textarea>
+                    <div class="flex items-center gap-2 mt-2">
+                        <button
+                            type="button"
+                            class="px-3 py-1.5 border rounded-lg text-xs font-medium hover:bg-slate-50"
+                            hx-post="/submissions/test"
+                            hx-target="#test-result"
+                            hx-swap="innerHTML"
+                            hx-indicator="#test-loading"
+                            hx-vals="js:{code: window.__editor.getValue(), custom_input: document.getElementById('custom-input').value}"
+                        >▶ 실행</button>
+                        <span id="test-loading" class="htmx-indicator text-xs text-slate-500"><span class="spinner"></span> 실행 중...</span>
+                    </div>
+                    <div id="test-result" class="mt-2"></div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Submission history -->
+        <div class="bg-white border rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">제출 기록</h2>
+            <div
+                hx-get="/submissions/problem/{{ p.id }}"
+                hx-trigger="load"
+                hx-swap="innerHTML"
+            >
+                <span class="text-xs text-slate-400"><span class="spinner"></span> 불러오는 중...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.min.js"></script>
+<script>
+require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs' }});
+require(['vs/editor/editor.main'], function () {
+    window.__editor = monaco.editor.create(document.getElementById('editor'), {
+        value: [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(nullptr);',
+            '    ',
+            '    return 0;',
+            '}',
+        ].join('\n'),
+        language: 'cpp',
+        theme: 'vs-dark',
+        fontSize: 13,
+        minimap: { enabled: false },
+        automaticLayout: true,
+        tabSize: 4,
+        scrollBeyondLastLine: false,
+        padding: { top: 12 },
+    });
+});
+</script>
+{% endblock %}
